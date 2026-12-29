@@ -30,6 +30,8 @@ Derive the search from the data, not from assumptions:
 - `targets.roles`, `targets.locations`, `targets.remote`, `targets.experience_level` from profile.json.
   If missing, propose them from the master resume (headline, education, experience, skills), confirm once,
   and save them.
+- **Wellfound and Instahyre: use the page script first** (`references/jobkit.md`). It searches, filters, reads and fills in a few
+  short calls. Don't take screenshots or read whole pages there unless it returns an error.
 - Know the person's real gaps (missing skills, years of experience) from the resume so you can judge fit.
 
 ## 2. Search and shortlist

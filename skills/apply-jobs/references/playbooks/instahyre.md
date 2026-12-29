@@ -1,5 +1,7 @@
 # Instahyre (instahyre.com)
 
+**Script first:** `references/jobkit.md`. The steps below are for setup and for when it reports a problem.
+
 Seen 2026-12. Onboarding at `/candidate/onboard/`, four steps. Applying needs the phone number verified first.
 
 1. **Skills**: fresher or professional, full-time or internship, preferred role, up to 20 skills. Skills can be typed as one

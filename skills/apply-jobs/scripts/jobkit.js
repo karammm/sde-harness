@@ -75,7 +75,7 @@
     },
     async read(slug, max = 2800) {
       const { job, company, text } = await wfJob(slug);
-      return [`${company} | ${job.title} | ${job.compensation} | ${(job.skills || []).map(s => s.name || s.displayName || '').join(', ')}`, ...pieces(text, max)];
+      return [`${company} | ${job.title} | ${job.compensation}`, ...pieces(text, max)];
     },
     // On the job's own page. Without send it fills the form and returns what is in it.
     async apply(note, { send = false } = {}) {
@@ -102,12 +102,12 @@
       if (!send) return 'filled, not sent: ' + says;
       const submit = button(/^send application$/i);
       if (submit.disabled) return 'Send is disabled, nothing sent';
+      const { job, company } = await wfJob(slug);
       submit.click();
       for (let i = 0; i < 20 && button(/^send application$/i); i++) await sleep(300);
       if (button(/^send application$/i)) return 'clicked Send but the form is still open: check the page';
       skip(id);
-      const [title, company] = document.title.split(' • ')[0].split(' at ');
-      return `| ${today()} | ${company} | ${title} | https://wellfound.com/jobs/${slug} | submitted |`;
+      return `| ${today()} | ${company} | ${job.title} | https://wellfound.com/jobs/${slug} | submitted |`;
     },
     async status() {
       const main = document.querySelector('main') || document.body;

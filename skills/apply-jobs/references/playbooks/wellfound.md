@@ -1,5 +1,7 @@
 # Wellfound (wellfound.com)
 
+**Script first:** `references/jobkit.md`. The steps below are for setup and for when it reports a problem.
+
 Seen 2026-12. Applying happens on the site, signed in. No resume upload per job: the profile and its CV are sent.
 
 ## Find jobs
