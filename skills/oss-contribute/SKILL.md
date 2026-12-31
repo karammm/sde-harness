@@ -30,13 +30,17 @@ Phase 5 and show the body, the video and the exact `gh pr create` command for ap
 
 ## Setup (once per machine)
 
-- `$OSS` = the local, git-ignored clone/evidence folder (`E:\work\oss` here). Forks are cloned into
+- `$OSS` = the local clone/evidence folder, outside any git repo. Use the one the user already has, else create
+  `oss/` in their projects folder and say where. Forks are cloned into
   `$OSS/<repo>`; evidence goes to `$OSS/_evidence/<repo>-<issue-or-slug>/`.
 - Demo projects go inside the clone (git-excluded) or the evidence folder, **never at a drive root** (`E:\demo`,
   `/demo`): the safety check refuses to delete such a folder, so it is left for the user. Tell every subagent this.
 - Tools: `gh` (signed in), `git`, `ffmpeg`/`ffprobe`, Node 20+, `uv`, Python with Pillow (throwaway venv),
   `vhs` for terminal demos, the `browser-harness` skill for UI demos. Check with
-  `sh ../flow-setup/scripts/bootstrap.sh --check`.
+  `sh ../flow-setup/scripts/bootstrap.sh --check`. A missing language toolchain goes inside `$OSS/_tools`
+  (`CARGO_HOME`, `JAVA_HOME`, `-Dmaven.repo.local`), not into the user's shell setup.
+- Git identity: set `user.name` and `user.email` in each clone from what the user has said or saved. The global
+  identity can belong to another account.
 - Narration: macOS `say`; Windows uses its built-in voice (the scripts handle it); on Linux use `espeak-ng`.
 - DCO repos: commit with the user's real name (`git -c user.name="<real name>" commit -s`). Ask once if
   unknown; never invent it.
@@ -65,12 +69,16 @@ Reputation-weighted repo choice:
 ## Phase 2: vet one candidate (spend real effort here)
 
 Apply BRIEF "Picking the issue" + ADDENDUM B/C. In short, take it only if ALL hold:
-1. Open, unassigned, no open/linked PR (`gh pr list -R R --state open --search "<n>"`, read the timeline),
+1. Open, unassigned, no open/linked PR (`gh pr list -R R --state open --search "<n>"`, read the timeline). A linked
+   PR that was **closed** needs a look too: its author may have moved the fix into another open PR. Also check that
    nobody has claimed it, the author did not say they have a fix.
 2. Maintainer-labelled or maintainer-confirmed bug, or one you can reproduce yourself on the default
    branch in minutes. Prefer UI-visible functional bugs; then CLI/library bugs; then docs-vs-code.
 3. The fix is small and local (≲150 lines, ideally ≲40), needs no design decision.
-4. The repo's CONTRIBUTING / AGENTS.md / AI policy / PR template allows it. Skip repos that ban AI PRs or
+4. The repo's CONTRIBUTING / AGENTS.md / AI policy / PR template allows it. **Read these before cloning or building
+   anything**; the scout prints likely limits, but its match is only a hint. If fully agent-made PRs are not allowed
+   (gfx-rs/wgpu) or the human must write the description, stop there: tell the user the rule and offer to prepare
+   the fix for them to submit. Skip repos that ban AI PRs or
    outside PRs; claim first where required (one short claim comment, only after reproducing).
 5. The app/CLI can run locally within the machine limits (ADDENDUM E).
 6. No other session on this machine has it. Several `oss-contribute` runs can go at once and tend to

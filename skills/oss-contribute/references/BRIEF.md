@@ -8,8 +8,8 @@ a sloppy PR under their name costs them reputation.
 ## Hard rules
 
 - At most ONE pull request. Do NOT comment on, react to, or assign any issue or other PR.
-- Do NOT sign or accept any CLA or agreement. If the repo needs a CLA the user has not signed
-  (Google's is signed; no others are), do everything except opening the PR, and say so.
+- Do NOT sign or accept any CLA or agreement. If the repo needs a CLA, ask whether the user has
+  signed it; if not, do everything except opening the PR, and say so.
 - If CONTRIBUTING / AGENTS.md / AI_POLICY / the PR template / a pinned issue forbids AI-assisted
   contributions, or tells agents to stay away, skip that repo. If it requires disclosure, disclose.
   If it forbids AI co-author trailers, leave the trailer out.
@@ -50,10 +50,7 @@ correct outcome; a forced PR is not.
 - Follow the repo's conventions exactly: commit and PR title format, changelog, tests, lint,
   docs. Look at 3 recently merged outside PRs and copy their shape.
 - Keep the diff minimal. A bug fix needs a regression test that fails before and passes after.
-- End the commit message with `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`
-  unless the repo forbids AI co-author trailers. NEVER add that trailer in a repo with a CLA
-  bot (all Google repos, and any repo using cla-assistant or similar): the bot counts the
-  co-author as a contributor with no CLA and fails the check. Disclose AI use in the PR body instead.
+- No `Co-Authored-By` or AI trailer in the commit (ADDENDUM A). Disclose AI use in the PR body.
 - Push the branch to `origin`.
 - Then do a critical self-review of `git diff upstream/<base>...HEAD` as if you were the
   maintainer: correctness, edge cases, scope creep, test quality, docs accuracy. Fix what you find.
@@ -96,6 +93,10 @@ explanation is in the spoken narration. Nothing explanatory is typed or printed 
 - Saturated (every bug has a PR within a day): huggingface_hub, datasets, NeMo-Guardrails, garak, KAI-Scheduler,
   openai/openai-agents-python (collaborators only), MCP typescript-sdk, twentyhq/twenty, langgenius/dify, langfuse/langfuse (issues auto-assigned to staff).
 - Discourages fixing other people's issues: vercel/ai.
+- Prepare only, the human submits (checked 2026-12-31): gfx-rs/wgpu (no fully agentic PRs, the contributor writes the
+  description), farion1231/cc-switch (the "Human Note" must not be AI text), lima-vm/lima (needs assignment or a week
+  without one, a test on a running VM, a review by a fresh AI session, and review replies written by the user).
+- Do not let an agent hunt for bugs: sveltejs/svelte (open issues only).
 
 ### Repos whose maintainers asked for NO video (text reproducer + output in the body only)
 
@@ -274,7 +275,7 @@ Use the repo's PR template if it has one. It must contain:
   everything, push the branch, and do NOT open the PR. Report the exact `gh pr create` command.
 - If the CLA is signed AFTER opening through a bot link on the PR (cla-assistant, n8n-assistant
   and similar), open the PR and tell the user to sign. If the CLA must be signed before any PR
-  (other than Google's, which is signed), prepare and do not open.
+  that the user has not signed, prepare and do not open.
 - If the PR template has a section reserved for the human author, leave it empty, open the PR as
   a draft, and say so.
 

@@ -28,6 +28,7 @@ import re
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 # Closed to outside/agent PRs, gated, or saturated (see references/BRIEF.md).
 SKIP = {
@@ -51,6 +52,19 @@ CLAIMED = re.compile(
     r"\bworking on (it|this|a fix)\b|\bpr (is )?(coming|incoming|ready|up)\b|\bhave a fix\b|"
     # reporters who offer the fix themselves, often in the issue body ("Happy to open a PR")
     r"\b(happy|glad|willing) to (open|send|submit|raise|make|contribute)\b", re.I)
+# Rules that decide whether an agent may open the PR at all. Only a hint: read the file before relying on it.
+POLICY = re.compile(
+    r"agentic (prs?|pull requests?)|"
+    r"\b(ai|llms?|agents?)\b.{0,80}\b(not (allowed|accepted|permitted)|forbidden|prohibited|banned|never|don['\u2019]t|do not|must not)\b|"
+    r"\b(don['\u2019]t|do not|never|must not|no)\b.{0,80}\b(ai|llms?|agents?)\b|"
+    r"\b(descriptions?|human note)\b.{0,80}\b(yourself|by hand|own words)\b|"
+    r"\bassign(ed)? (it )?to you\b|\bissue first\b", re.I)
+# One of the parallel aliases below per file; a missing file is null.
+POLICY_FILES = {
+    "contributing": "CONTRIBUTING.md", "ghContributing": ".github/CONTRIBUTING.md", "agents": "AGENTS.md",
+    "claude": "CLAUDE.md", "aiPolicy": "AI_POLICY.md", "template": ".github/PULL_REQUEST_TEMPLATE.md",
+    "templateLower": ".github/pull_request_template.md",
+}
 OUTSIDE = {"CONTRIBUTOR", "FIRST_TIME_CONTRIBUTOR", "FIRST_TIMER", "NONE"}
 
 
@@ -112,10 +126,10 @@ query($owner:String!,$name:String!,$merged:String!,$issues:String!){
   repository(owner:$owner,name:$name){
     stargazerCount isArchived
     primaryLanguage{name}
-    contributing: object(expression:"HEAD:CONTRIBUTING.md"){... on Blob{byteSize}}
+    %s
   }
   merged: search(query:$merged,type:ISSUE,first:50){
-    nodes{... on PullRequest{authorAssociation}}
+    nodes{... on PullRequest{authorAssociation isCrossRepository}}
   }
   issues: search(query:$issues,type:ISSUE,first:40){
     nodes{... on Issue{
@@ -123,12 +137,28 @@ query($owner:String!,$name:String!,$merged:String!,$issues:String!){
       labels(first:10){nodes{name}}
       comments(last:8){totalCount nodes{body}}
       timelineItems(itemTypes:[CROSS_REFERENCED_EVENT,CONNECTED_EVENT],first:20){nodes{
-        ... on CrossReferencedEvent{source{... on PullRequest{state}}}
-        ... on ConnectedEvent{subject{... on PullRequest{state}}}
+        ... on CrossReferencedEvent{source{... on PullRequest{state url}}}
+        ... on ConnectedEvent{subject{... on PullRequest{state url}}}
       }}
     }}
   }
-}"""
+}""" % "\n    ".join(f'{alias}: object(expression:"HEAD:{path}"){{... on Blob{{text}}}}'
+                      for alias, path in POLICY_FILES.items())
+
+
+def is_outside(pr: dict) -> bool:
+    """Staff with a CONTRIBUTOR association push branches to the repo itself; outsiders open PRs from a fork."""
+    return pr["authorAssociation"] in OUTSIDE and pr["isCrossRepository"]
+
+
+def policy_lines(repo_data: dict, limit: int = 4) -> list[str]:
+    """Lines of the contribution files that may restrict agent-made or unassigned PRs."""
+    found: dict[str, None] = {}
+    for alias, path in POLICY_FILES.items():
+        for line in ((repo_data.get(alias) or {}).get("text") or "").splitlines():
+            if POLICY.search(line):
+                found[f"{path}: {line.strip(' -*#>')[:200]}"] = None
+    return list(found)[:limit]
 
 
 def scan(repo: str, args, me: str) -> list[dict]:
@@ -140,10 +170,11 @@ def scan(repo: str, args, me: str) -> list[dict]:
     r = data["repository"]
     if not r or r["isArchived"]:
         return []
-    outside = sum(1 for n in data["merged"]["nodes"] if n and n["authorAssociation"] in OUTSIDE)
+    outside = sum(1 for n in data["merged"]["nodes"] if n and is_outside(n))
     if outside < args.min_outside:
         return []
 
+    policy = policy_lines(r)
     out = []
     for i in data["issues"]["nodes"]:
         if not i:
@@ -153,11 +184,8 @@ def scan(repo: str, args, me: str) -> list[dict]:
             continue
         if not any(GOOD_LABEL.search(l) for l in labels) and not args.unlabelled:
             continue
-        linked = [
-            (t.get("source") or t.get("subject") or {}).get("state")
-            for t in i["timelineItems"]["nodes"] if t
-        ]
-        if any(s in ("OPEN", "MERGED") for s in linked):
+        linked = [t.get("source") or t.get("subject") or {} for t in i["timelineItems"]["nodes"] if t]
+        if any(p.get("state") in ("OPEN", "MERGED") for p in linked):
             continue
         if any(CLAIMED.search(b or "") for b in [i.get("body")] + [c["body"] for c in i["comments"]["nodes"]]):
             continue
@@ -176,7 +204,8 @@ def scan(repo: str, args, me: str) -> list[dict]:
             "score": round(score, 1), "repo": repo, "stars": r["stargazerCount"],
             "lang": (r["primaryLanguage"] or {}).get("name"), "outside_merged_60d": outside,
             "issue": i["number"], "title": i["title"], "labels": labels,
-            "comments": n_comments, "age_days": age, "url": i["url"],
+            "comments": n_comments, "age_days": age, "url": i["url"], "policy": policy,
+            "closed_prs": list(dict.fromkeys(p["url"] for p in linked if p.get("state") == "CLOSED")),
         })
     return out
 
@@ -208,12 +237,16 @@ def main() -> None:
     repos = [r for r in dict.fromkeys(repos)
              if r not in SKIP and r.split("/")[0] not in SKIP_OWNERS and r.split("/")[0] != me]
 
-    found: list[dict] = []
-    for repo in repos:
+    def try_scan(repo: str) -> list[dict]:
         try:
-            found += scan(repo, args, me)
+            return scan(repo, args, me)
         except Exception as e:  # one bad repo shouldn't stop the scout
             print(f"skip {repo}: {e}", file=sys.stderr)
+            return []
+
+    # Few workers: GitHub's secondary rate limit punishes many concurrent searches.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        found = [c for candidates in pool.map(try_scan, repos) for c in candidates]
     found.sort(key=lambda c: c["score"], reverse=True)
     found = found[: args.limit]
 
@@ -225,6 +258,15 @@ def main() -> None:
         print(f"{c['score']:>5}  {c['repo']}#{c['issue']}  ★{c['stars']:,}  outside-merges:{c['outside_merged_60d']}"
               f"  {c['age_days']}d  💬{c['comments']}  [{', '.join(c['labels'])}]")
         print(f"       {c['title'][:100]}\n       {c['url']}")
+        for url in c["closed_prs"]:
+            print(f"       closed PR, read why (it may live on in another PR): {url}")
+    policies = {c["repo"]: c["policy"] for c in found if c["policy"]}
+    if policies:
+        print("\nPossible limits on agent-made or unassigned PRs (read the file before picking the repo):")
+    for repo, lines in policies.items():
+        print(f"  {repo}")
+        for line in lines:
+            print(f"    {line}")
 
 
 if __name__ == "__main__":

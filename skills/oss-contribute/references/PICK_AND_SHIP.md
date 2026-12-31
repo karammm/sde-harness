@@ -12,8 +12,7 @@ Read first, in full; they are the rules and override this sheet where they diffe
 - The chosen repo's CONTRIBUTING, PR template and any AI-contribution policy. If it forbids or
   restricts AI-assisted PRs, disables outside PRs, or requires assignment/approval/a vouch before a
   PR, respect that: pick another repo, or prepare without opening and say so.
-- Worked example of the expected output: `oss/_evidence/supabase-list-search-case/` (body.md,
-  narration, captions, build_video.py, flow.py).
+- Worked example of the expected output: `examples/` in this skill (PR body, build_video.py, drive_ui.py).
 
 Steps:
 1. Fork if needed (`gh repo fork <repo> --clone` into `$OSS/`; `gh`
@@ -42,11 +41,10 @@ Steps:
 6. Open the PR with the repo's template, linking the issue with a closing keyword if one exists, the
    video, a simple top-down mermaid before/after diagram (short labels; no HTML, colons or
    parentheses), the list of checks the video shows, and a one-line disclosure that AI tools
-   assisted and that the change was reproduced and verified manually in the running app.
-7. CLA: the account owner has authorised accepting contributor licence agreements for these
-   contributions. If a bot asks for a signing comment (a fixed sentence posted on the PR), post
-   exactly that sentence once. If signing needs a web page or OAuth click, do not attempt it; give
-   the link in your report.
+   assisted. Say who checked what: never write that the user tested or verified something unless they did.
+7. CLA: accepting one is a legal act by the user. Accept only if this user has said so for these contributions; then
+   post exactly the sentence the bot asks for, once. Otherwise, or if signing needs a web page or OAuth click, give
+   the user the link in your report.
 8. Check `gh pr checks` after ~10 minutes, then send the final report whether or not CI has
    finished (do not go idle waiting). Fix what your change broke with new commits only (never amend
    or force-push). If a review bot leaves a valid finding, fix it in a new commit and resolve the
@@ -54,7 +52,8 @@ Steps:
 
 Hard rules:
 - No `Co-Authored-By` or AI trailer in commits.
-- Where DCO sign-off is required, commit with `git -c user.name="Rajul Tandi" -c user.email="rajultandi@gmail.com" commit -s` (real name, not the handle).
+- Where DCO sign-off is required, ask the user which real name and email to sign with (it is a legal statement and
+  becomes public), then `git -c user.name="<real name>" -c user.email="<email>" commit -s`. Never guess it.
 - Never activate, raise or focus a browser window or run `open`; background tabs with focus
   emulation only; close only tab ids you created.
 - Post no comments other than the PR itself, at most one claim comment where the repo's rules
