@@ -116,6 +116,8 @@ bug you would file. In the PR body say plainly how you found it.
   uncommitted wipes the fix.
 - Run the full suite (or any run over ~5 min) in the background with output to a file
   (`... > "<scratch>/suite.log" 2>&1`); a foreground run hits the tool timeout and loses the totals.
+- Suite too big for this machine (check the pace and free disk after a few minutes): stop it, run every test of the
+  touched package and of the shared helpers it uses, leave the template's "full suite passes" box unticked and say why.
 - Before blaming a failing test on the base branch, run it on the base: once the fix is committed,
   `git stash` holds nothing, so swap the file in instead (`git show upstream/<base>:<path> > <path>`, run,
   `git checkout -- <path>`). Say in the body which failures also happen on the base.
@@ -161,7 +163,11 @@ BRIEF "Evidence" + ADDENDUM D. Three parts: **BEFORE** (bug on base), **AFTER** 
 Upload the video with the `github-file-upload` skill (via the issue's comment box, never submitted, draft
 cleared). If browser-harness can't attach (`DevToolsActivePort not found`: Chrome's remote debugging is
 off), use Claude in Chrome instead: add a temporary `<input type=file>`, `file_upload` onto it, paste the
-File into the comment textarea, poll for the `user-attachments` URL, clear the box and remove the input. Then show the user everything and wait for approval unless they already said to open it.
+File into the comment textarea, poll for the `user-attachments` URL, clear the box and remove the input.
+If no browser is signed in to GitHub and the fork is public, push a GIF and the narrated MP4 to an orphan
+`evidence/<slug>` branch on the fork: the GIF renders inline from
+`raw.githubusercontent.com/<fork>/<sha>/evidence.gif`, with a link to the MP4 for sound. Keep that branch while the
+PR is open. Then show the user everything and wait for approval unless they already said to open it.
 
 ## Phase 6: open
 
