@@ -40,4 +40,9 @@ scout.graphql = fake_graphql
 args = argparse.Namespace(max_age=120, min_outside=3, unlabelled=False)
 found = {c["issue"]: c["closed_prs"] for c in scout.scan("o/r", args, "me")}
 assert found == {1: [], 2: ["pr-CLOSED"]}, found
+
+for rule in ("ERPNext only accepts pull requests from people in the [list of vouched users]", "Any pull request without being assigned first is closed",
+             "Add a `Signed-off-by` line to every commit"):
+    assert scout.POLICY.search(rule), rule
+assert not scout.POLICY.search("Run the tests before you push")
 print("ok")

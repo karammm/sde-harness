@@ -80,6 +80,11 @@ def run(*cmd: str, **kw) -> None:
         sys.exit(f"{cmd[0]} failed:\n{done.stderr[-1500:]}")
 
 
+def viewer_env() -> dict[str, str]:
+    """Some CLIs print extra lines when an agent runs them; a viewer's own terminal would not show those."""
+    return {k: v for k, v in os.environ.items() if not re.match(r"CLAUDE|AI_AGENT$|CODEX_|CURSOR_", k)}
+
+
 def duration(path: str) -> float:
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path]))
@@ -115,7 +120,7 @@ def main() -> None:
                                   + "export PS1='$ '\n", encoding="utf-8")
         Path(f"build/{n}.tape").write_text(tape(p["command"], p["wait"], f"build/raw{n}.mp4", env_file),
                                            encoding="utf-8")
-        run("vhs", f"build/{n}.tape")
+        run("vhs", f"build/{n}.tape", env=viewer_env())
         # `say` describes the output, so it starts only once the output is there.
         spoken_until, shown = 0.3, 0.8 + len(p["command"]) * KEY + p["wait"]
         for key in ("intro", "say"):

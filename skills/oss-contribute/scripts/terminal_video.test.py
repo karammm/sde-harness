@@ -26,4 +26,7 @@ assert [line for line in visible.splitlines() if line.startswith("Type")] == ['T
 text = "On main, reading a policy with a malformed name makes the whole server fail with an internal error, status 500."
 chunks = tv.captions(text)
 assert " ".join(chunks) == text and all(len(c.split()) <= 12 for c in chunks), chunks
+
+tv.os.environ.update(CLAUDECODE="1", KEPT_FOR_DEMO="1")
+assert "CLAUDECODE" not in tv.viewer_env() and "KEPT_FOR_DEMO" in tv.viewer_env()
 print("ok")
