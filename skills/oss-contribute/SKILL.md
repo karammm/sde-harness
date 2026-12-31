@@ -84,6 +84,9 @@ Apply BRIEF "Picking the issue" + ADDENDUM B/C. In short, take it only if ALL ho
    submitting you agree…", relicensing, commercial use), that is the user's decision. Prepare the PR, quote the terms
    and ask before opening it.
 5. The app/CLI can run locally within the machine limits (ADDENDUM E).
+   **Recheck for a new PR twice:** right after you reproduce the bug, and again before you record the video
+   (`gh pr list -R R --state open --search "<n>"`). A repo whose own bot fixes issues can open a PR within hours; if one
+   appears, drop yours unless theirs misses the bug.
 6. No other session on this machine has it. Several `oss-contribute` runs can go at once and tend to
    pick the same issue: if `$OSS/_evidence/<repo>-<issue>/` or a recent `$OSS/<repo>` clone with
    uncommitted changes exists, skip it. When you pick one, create that evidence folder straight away,
