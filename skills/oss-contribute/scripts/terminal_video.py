@@ -7,7 +7,7 @@ Only each part's `command` is ever visible. Setup goes in `env` (applied off scr
 saying goes in `intro` (spoken while the command is typed) or `say` (spoken once its output is on screen).
 Both become captions, word for word. Needs vhs, ffmpeg and a voice (macOS `say`, Windows built-in, espeak-ng).
 
-demo.json, written next to the outputs evidence.mp4 and evidence.gif:
+demo.json, written next to the output evidence.mp4:
   {"parts": [
     {"env": {"API": "http://localhost:4001"}, "command": "thing get bad-id", "wait": 3,
      "intro": "On main, a malformed ID crashes the call.", "say": "The server answers with a 500."},
@@ -160,10 +160,7 @@ def main() -> None:
     run(*cmd, "-filter_complex", ";".join(graph), "-map", f"[v{len(lines)}]", "-map", "[a]", "-c:v", "libx264",
         "-pix_fmt", "yuv420p", "-crf", "22", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
         "evidence.mp4")
-    run("ffmpeg", "-y", "-i", "evidence.mp4", "-vf",
-        "fps=8,scale=1200:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=32[p];[b][p]paletteuse=dither=none",
-        "evidence.gif")
-    print(f"evidence.mp4 and evidence.gif, {clock:.1f} s. Look at one frame per caption:")
+    print(f"evidence.mp4, {clock:.1f} s. Look at one frame per caption:")
     for start, end, text in lines:
         print(f"  {start:5.1f}-{end:5.1f}  {text}")
 

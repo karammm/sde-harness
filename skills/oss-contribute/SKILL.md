@@ -162,14 +162,11 @@ BRIEF "Evidence" + ADDENDUM D. Three parts: **BEFORE** (bug on base), **AFTER** 
 - `Fixes #N` where there is an issue; one honest line on AI assistance (Claude Code). Never claim a
   check you did not do.
 
-Upload the video with the `github-file-upload` skill (via the issue's comment box, never submitted, draft
-cleared). If browser-harness can't attach (`DevToolsActivePort not found`: Chrome's remote debugging is
-off), use Claude in Chrome instead: add a temporary `<input type=file>`, `file_upload` onto it, paste the
-File into the comment textarea, poll for the `user-attachments` URL, clear the box and remove the input.
-If no browser is signed in to GitHub and the fork is public, push a GIF and the narrated MP4 to an orphan
-`evidence/<slug>` branch on the fork: the GIF renders inline from
-`raw.githubusercontent.com/<fork>/<sha>/evidence.gif`, with a link to the MP4 for sound. Keep that branch while the
-PR is open. Then show the user everything and wait for approval unless they already said to open it.
+Upload the MP4 (never a GIF) with
+`uv run --no-project ../github-file-upload/scripts/upload.py OWNER/REPO evidence.mp4`: it uses the user's Chrome over
+remote debugging and prints the URL that plays inline. If it fails, follow its message and the `github-file-upload`
+skill; if GitHub is signed out, ask the user to sign in rather than hosting the video elsewhere. Then show the user
+everything and wait for approval unless they already said to open it.
 
 ## Phase 6: open
 
@@ -177,7 +174,7 @@ Re-check the issue is still free, then
 `gh pr create -R OWNER/REPO --base <base> --head <fork-owner>:<branch> --title "..." --body-file body.md`
 (draft if a template section is reserved for the human). Or put `repo:`, `base:`, `head:` and `title:` lines in
 `pr.txt` next to `body.md`, write `VIDEO_URL_HERE` where the video goes, and run
-`bash scripts/open_pr.sh <evidence-dir> [video-url] [--draft]` (no video: pass `""` before `--draft`): it strips CRs
+`bash scripts/open_pr.sh <evidence-dir> [evidence.mp4 or video-url] [--draft]` (a file is uploaded first) (no video: pass `""` before `--draft`): it strips CRs
 (a CRLF template makes a plain replace miss), fills the URL and refuses to open while a placeholder is left. Look at the rendered PR (diagram and video OK),
 run `gh pr checks` once. CLA: open, and tell the user if a bot asks them to sign. A CLA-assistant bot
 only records the signing sentence if it is posted **after** its own "please sign" comment; if the

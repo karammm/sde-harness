@@ -120,7 +120,7 @@ narration, with the narration as captions.
 - Say the rest: which build this is, what the output means, which edge cases are fixed and what stays the same. Run
   each of those checks on both builds first (off screen); never narrate a check you did not run.
 - `uv run --no-project scripts/terminal_video.py demo.json` does all of this: hidden setup, one command per part,
-  voice timed to the output, captions in a bar under the picture, `evidence.mp4` and `evidence.gif`. It refuses
+  voice timed to the output, captions in a bar under the picture, all in `evidence.mp4`. It refuses
   commands from the "never" list. Set `"height"` so the output fills the screen.
 - For a docs-vs-code fix: run the documented command exactly as the docs print it, on the base and on the branch.
 - Test results go in the PR body as text (command + result).
@@ -183,15 +183,10 @@ Use the repo's PR template if it has one. It must contain:
 
 ## Upload the video, then open the PR
 
-- GitHub renders video only from its `user-attachments` CDN, which needs the logged-in browser.
-  Read the `github-file-upload` skill (sde-harness plugin), "Path 0"
-  (browser-harness). Open the ISSUE page in a new tab of your own purely to use its comment box
-  as an uploader; confirm `meta[name="user-login"]` is non-null (if logged out, stop and report;
-  never type credentials). The issue page's React editor may have no file input: a method that
-  worked is to add a temporary `<input type=file>`, `upload_file` onto it, dispatch a synthetic
-  `paste` event carrying that File onto the comment textarea, then remove the input. Poll until
-  the textarea holds the assets URL and no "Uploading"; copy the URL; CLEAR the textarea; do NOT
-  submit a comment; reload and confirm no draft remains; close only your tab.
+- GitHub plays video only from its `user-attachments` CDN, which needs the logged-in browser. Run
+  `uv run --no-project ../github-file-upload/scripts/upload.py OWNER/REPO evidence.mp4` (it does the whole upload in
+  a background tab) and put the printed URL alone on its line. Always the MP4, never a GIF. If
+  the browser is signed out, stop and ask the user to sign in; never type credentials.
 - ZERO FOCUS CHANGES (the user is working on this machine and in the same Chrome). Everything
   runs in the background:
   - Never call `activate_tab`, `Page.bringToFront`, `Target.activateTarget`, or anything that
