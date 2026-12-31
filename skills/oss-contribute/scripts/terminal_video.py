@@ -14,7 +14,8 @@ demo.json, written next to the output evidence.mp4:
     {"env": {"API": "http://localhost:4002"}, "command": "thing get bad-id", "wait": 3,
      "say": "With the fix, the same call says not found. Valid IDs answer as before."}]}
 `wait` is how many seconds the command needs before its output is complete. A top-level `"height"` (default 560)
-fits the screen to the output, so a short one is not lost in an empty window.
+fits the screen to the output, so a short one is not lost in an empty window. Too small, and the command scrolls
+off once its output appears: look at a frame where both should be visible.
 """
 import json
 import os

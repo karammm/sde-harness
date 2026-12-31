@@ -17,6 +17,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -116,8 +117,11 @@ def same(url: str, file: str) -> bool | None:
         return None
 
 
-def check(url: str, file: str) -> int:
+def check(url: str, file: str, tries: int = 7, pause: float = 10) -> int:
     match = same(url, file)
+    while match is None and (tries := tries - 1) > 0:  # GitHub can take a minute to make a new PR's file public
+        time.sleep(pause)
+        match = same(url, file)
     print({True: "public and identical to the file", False: "GitHub serves something else than this file",
            None: "not public: no PR uses it yet, or the repo is private"}[match])
     return 0 if match else 1

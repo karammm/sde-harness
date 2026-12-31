@@ -20,5 +20,11 @@ with tempfile.TemporaryDirectory() as d:
     assert upload.pages(PR + "/") == [PR]
     assert upload.same(video.as_uri(), str(video)) and upload.same(text.as_uri(), str(big)) is False
     assert upload.same(Path(d, "gone").as_uri(), str(video)) is None
+    late = iter([None, None, True])
+    real, upload.same = upload.same, lambda *_: next(late)
+    assert upload.check("u", "f", pause=0) == 0, "waits for a file that becomes public late"
+    upload.same = lambda *_: None
+    assert upload.check("u", "f", tries=3, pause=0) == 1
+    upload.same = real
     compile(upload.DRIVER % json.dumps([PR, [str(video), 'C:\\new "x".mp4']]), "driver", "exec")
 print("ok")
