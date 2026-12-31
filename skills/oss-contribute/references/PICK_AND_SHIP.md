@@ -31,7 +31,8 @@ Steps:
 4. Fix minimally in repo style; add a regression test where the repo has tests for that area; run
    the single relevant test file and lint/format on changed files only.
 5. Record the evidence video per BRIEF.md ADDENDUM section D: before, after, then at least two edge
-   cases and two unchanged behaviours; `say` narration plus burned-in captions via Pillow PNG
+   cases and two unchanged behaviours (for a terminal demo those are narration only, and
+   `scripts/terminal_video.py` builds the whole video); `say` narration plus burned-in captions via Pillow PNG
    overlays (this ffmpeg has no libass/drawtext); 90 seconds maximum. Look at a frame from each of
    the three parts with a caption on screen before uploading. Store everything in
    `oss/_evidence/<repo>-<issue-or-slug>/`. Upload with the github-file-upload method in BRIEF.md.

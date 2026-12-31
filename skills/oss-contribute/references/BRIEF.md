@@ -107,56 +107,25 @@ explanation is in the spoken narration. Nothing explanatory is typed or printed 
   and narrated video in future, though, brief text is preferred". No video AND no mermaid diagram; brief text.
 Add a repo here whenever a maintainer says this.
 
-### If there is no UI: demo the CLI / app in a terminal (vhs), the way a user runs it
+### If there is no UI: demo the CLI / app in a terminal, the way a user runs it
 
-UPDATED 2026-11-16 (account owner): the video demos the PRODUCT, not the test suite. Do NOT run
-tests in the video and do NOT show `git checkout` / `git stash` / `git switch` on screen.
+UPDATED 2026-12-31: a terminal demo shows ONLY the actual commands of the issue and the change. Everything else is
+narration, with the narration as captions.
 
-- Type what a USER of the project types: its own CLI command (`qwen ...`, `ollama create ...`,
-  `kueue`'s kubectl flow), the server it ships plus a `curl` against it, or a 2-3 line snippet
-  calling the library (`python -c "..."` / a short REPL session). Show the bug in that output,
-  then the fixed output.
-- Switch between the base build and the branch build OFF camera (two tapes, or `Hide`/`Show`
-  around the rebuild/checkout); the narration and captions say which part is `main` and which is
-  the fix. Never type git commands where the viewer sees them.
-- Do NOT type comments (`# ...`), `echo` titles, banners, or custom helper scripts
-  (`./run_before.sh`, `measure.py`). No wrapper that hides what runs. Start straight on the command.
-- Tests still matter, but they go in the PR body as text (command + result), not in the video.
-  For a docs-vs-code fix: run the documented snippet/command exactly as the docs print it,
-  on the base and on the branch.
-- Keep local paths off screen: start vhs inside the clone with a short prompt
-  (`Hide` / `Type "export PS1='$ ' && clear"` / `Enter` / `Show`), and use relative paths.
-- Example tape (run from the repo root):
-  ```
-  Output silent.mp4
-  Set Shell "bash"
-  Set FontSize 16
-  Set Width 1300
-  Set Height 800
-  Set TypingSpeed 20ms
-  Hide
-  Sleep 2s
-  Type "true" Enter
-  Sleep 1s
-  Type "export PS1='$ ' && clear" Enter
-  Show
-  Hide
-  Type "git checkout -q upstream/main -- src/pkg/thing.py && clear" Enter
-  Show
-  Type "thing convert --input example.json" Enter
-  Sleep 6s
-  Hide
-  Type "git checkout -q HEAD -- src/pkg/thing.py && clear" Enter
-  Show
-  Type "thing convert --input example.json" Enter
-  Sleep 6s
-  ```
-  (The checkouts happen inside `Hide`, so the viewer only sees the user-facing command twice. The
-  throwaway `true` absorbs the keystrokes vhs loses while the shell is still starting; without it the
-  setup line can fail and print local paths on screen.)
-  Afterwards make sure the working tree is back on your branch state (`git status` clean).
+- On screen: the command from the issue on the base build, then the same command on the fix. That is normally the
+  whole video. Add a command only if the change itself alters its output and the viewer has to see it.
+- Type what a USER types: the project's own CLI, a `curl` against the server it ships, or a one-line library call.
+- Never on screen: setup, exports, `git`, `cd`, `echo` titles, comments, test runs, helper scripts, local paths, and
+  edge-case or unchanged-behaviour commands. One command per screen, on one line.
+- Say the rest: which build this is, what the output means, which edge cases are fixed and what stays the same. Run
+  each of those checks on both builds first (off screen); never narrate a check you did not run.
+- `uv run --no-project scripts/terminal_video.py demo.json` does all of this: hidden setup, one command per part,
+  voice timed to the output, captions in a bar under the picture, `evidence.mp4` and `evidence.gif`. It refuses
+  commands from the "never" list. Set `"height"` so the output fills the screen.
+- For a docs-vs-code fix: run the documented command exactly as the docs print it, on the base and on the branch.
+- Test results go in the PR body as text (command + result).
 
-### Narration (both kinds)
+### Narration (UI recordings; `terminal_video.py` already does this for terminals)
 
 - `narr_before.txt`: 1-2 plain sentences: what the problem is and what the BEFORE part shows.
   `narr_after.txt`: 1-2 sentences: what changed and what the AFTER part shows. No paths, no names.
@@ -292,11 +261,10 @@ Use the repo's PR template if it has one. It must contain:
    light theme, narrow window: whichever genuinely apply) and (b) at least two neighbouring
    behaviours that existed before and must be unchanged (the normal happy path of the same
    control, the sibling control next to it, the same component used on another screen).
-   For terminal evidence, part 3 is the same CLI/app run on your branch with the edge-case
-   inputs and the unchanged everyday commands (no test runs on screen; test results go in the
-   PR body as text).
+   For terminal evidence, part 3 is narration and captions only, over the last AFTER screen: check the edge
+   cases and unchanged commands off screen and say the result.
 - Narration: three files (`narr_before.txt`, `narr_after.txt`, `narr_checks.txt`); the third
-  names each edge case and each unchanged behaviour as it appears. Captions for all three, as
+  names each edge case and each unchanged behaviour (as it appears, for a UI). Captions for all three, as
   in the CAPTIONS rule. Add the third audio to the mux with its own `adelay`. The 60-second
   limit becomes 90 seconds.
 - In `body.md` add a short "Edge cases and unchanged behaviour checked" list that matches what

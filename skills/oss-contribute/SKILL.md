@@ -133,15 +133,16 @@ bug you would file. In the PR body say plainly how you found it.
 ## Phase 4: evidence (one narrated, captioned video, ≤90 s)
 
 BRIEF "Evidence" + ADDENDUM D. Three parts: **BEFORE** (bug on base), **AFTER** (same steps, fixed),
-**STILL WORKS** (≥2 edge cases + ≥2 unchanged neighbouring behaviours).
+**STILL WORKS** (≥2 edge cases + ≥2 unchanged neighbouring behaviours; on screen for a UI, narration only for a terminal).
 - UI: drive the genuine app with browser-harness (see `examples/drive_ui.py`, background tab only, never
   focus a window, close only tabs you opened).
-- No UI: `vhs` typing what a user types; switch builds inside `Hide`; no tests, git commands, comments or
-  helper scripts on screen. vhs drops the first keystrokes while the shell starts: open every tape with
-  `Hide`, `Sleep 2s`, a throwaway `Type "true"` + `Enter`, then the setup line, then `Show`. Start each
-  narration clip only once the command's output is on screen (CLIs often take 1-2 s to start), end each
-  tape with a short `Sleep` for slack, and look at the first frame of each part for leaked setup text.
-- Narration files `narr_before.txt`, `narr_after.txt`, `narr_checks.txt` → audio → burned-in captions
+- No UI: record with `uv run --no-project scripts/terminal_video.py demo.json` (format in its header). **The terminal
+  shows only the issue's own command, run on the base and then on the fix.** Add another command only if the change
+  itself alters its output and the viewer has to see it. Setup, context, edge cases and unchanged behaviour are never
+  typed or printed: check them off screen, then say them in the narration, which is also the captions.
+  Before recording, run every command and every narrated claim on both builds: a command can fail for a different
+  reason than the one you describe.
+- UI narration files `narr_before.txt`, `narr_after.txt`, `narr_checks.txt` → audio → burned-in captions
   in a black bar (Pillow PNG overlays if ffmpeg lacks libass; on Windows run the build with
   `uv run --no-project --with pillow python build.py`, since the system Python has no Pillow). See `examples/build_video.py` and
   `../flow-setup/scripts/render.mjs`.
@@ -155,7 +156,8 @@ BRIEF "Evidence" + ADDENDUM D. Three parts: **BEFORE** (bug on base), **AFTER** 
   changed. Short plain sentences.
 - a simple top-down mermaid with one Before/After fork (no HTML, colons, quotes or parentheses in labels).
 - `Narrated recording, before then after (sound on):` then the `user-attachments` URL on its own line.
-- "Edge cases and unchanged behaviour checked" list matching the video.
+- "Edge cases and unchanged behaviour checked" list matching the video; for a terminal demo, say they were checked
+  off screen.
 - tests/lint run with real results, and what was NOT run.
 - `Fixes #N` where there is an issue; one honest line on AI assistance (Claude Code). Never claim a
   check you did not do.
