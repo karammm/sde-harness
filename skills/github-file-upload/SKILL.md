@@ -19,7 +19,11 @@ path, a `file://` URL, or (for a **private** repo — e.g. private repos) a `raw
 committed-blob URL renders **nothing**: GitHub's camo image proxy fetches those anonymously → 404 → broken
 image. So evidence must land on `user-attachments`.
 
-That upload endpoint belongs to the GitHub **web app**, not the REST API — **`gh` / a PAT cannot reach it.**
+**Your own repos (push access): use `gh`.** From 2.102, `gh pr edit <n> --attach evidence.mp4` (also on `gh pr create` and
+`gh issue comment`) uploads images and videos; a local path in the body that names the attached file is replaced by
+its URL. GitHub requires push access for this, so it does not work for a PR to someone else's repo.
+
+Everywhere else the upload endpoint belongs to the GitHub **web app**, which a PAT cannot reach.
 It needs a browser that is already **logged into the user's GitHub**. Use, in order of preference:
 
 - **Path 0 — `scripts/upload.py` (first choice, does everything):**

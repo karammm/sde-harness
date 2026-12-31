@@ -52,13 +52,14 @@ CLAIMED = re.compile(
     r"\bworking on (it|this|a fix)\b|\bpr (is )?(coming|incoming|ready|up)\b|\bhave a fix\b|"
     # reporters who offer the fix themselves, often in the issue body ("Happy to open a PR")
     r"\b(happy|glad|willing) to (open|send|submit|raise|make|contribute)\b", re.I)
-# Rules that decide whether an agent may open the PR at all. Only a hint: read the file before relying on it.
+# Rules that decide whether an agent may open the PR at all, or that make opening it an agreement to terms. Only a hint: read the file before relying on it.
 POLICY = re.compile(
     r"agentic (prs?|pull requests?)|"
     r"\b(ai|llms?|agents?)\b.{0,80}\b(not (allowed|accepted|permitted)|forbidden|prohibited|banned|never|don['\u2019]t|do not|must not)\b|"
     r"\b(don['\u2019]t|do not|never|must not|no)\b.{0,80}\b(ai|llms?|agents?)\b|"
     r"\b(descriptions?|human note)\b.{0,80}\b(yourself|by hand|own words)\b|"
-    r"\bassign(ed)? (it )?to you\b|\bissue first\b", re.I)
+    r"\bassign(ed)? (it )?to you\b|\bissue first\b|"
+    r"\bby (submitting|contributing|opening)\b|\bcontributor license agreement\b|\bcontribution terms\b", re.I)
 # One of the parallel aliases below per file; a missing file is null.
 POLICY_FILES = {
     "contributing": "CONTRIBUTING.md", "ghContributing": ".github/CONTRIBUTING.md", "agents": "AGENTS.md",
@@ -262,7 +263,7 @@ def main() -> None:
             print(f"       closed PR, read why (it may live on in another PR): {url}")
     policies = {c["repo"]: c["policy"] for c in found if c["policy"]}
     if policies:
-        print("\nPossible limits on agent-made or unassigned PRs (read the file before picking the repo):")
+        print("\nPossible limits on agent-made or unassigned PRs, and contribution terms (read the file before picking the repo):")
     for repo, lines in policies.items():
         print(f"  {repo}")
         for line in lines:

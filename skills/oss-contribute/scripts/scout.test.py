@@ -13,6 +13,7 @@ for rule in (
     "We encourage external contributions, but fully agentic PRs are not allowed.",
     "**Please don't ask an AI agent to search the codebase for bugs to report or fix.**",
     "Issue and PR descriptions: write the description yourself.",
+    "By submitting a contribution to X you agree to condition 2 of the license:",
     "Please open an issue, and wait for a maintainer to assign it to you.",
 ):
     assert scout.policy_lines({"agents": {"text": f"# Rules\n\n- {rule}\n"}}), rule

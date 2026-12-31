@@ -80,6 +80,9 @@ Apply BRIEF "Picking the issue" + ADDENDUM B/C. In short, take it only if ALL ho
    (gfx-rs/wgpu) or the human must write the description, stop there: tell the user the rule and offer to prepare
    the fix for them to submit. Skip repos that ban AI PRs or
    outside PRs; claim first where required (one short claim comment, only after reproducing).
+   **Contribution terms:** if opening the PR means agreeing to more than the repo's plain open-source license ("by
+   submitting you agree…", relicensing, commercial use), that is the user's decision. Prepare the PR, quote the terms
+   and ask before opening it.
 5. The app/CLI can run locally within the machine limits (ADDENDUM E).
 6. No other session on this machine has it. Several `oss-contribute` runs can go at once and tend to
    pick the same issue: if `$OSS/_evidence/<repo>-<issue>/` or a recent `$OSS/<repo>` clone with
