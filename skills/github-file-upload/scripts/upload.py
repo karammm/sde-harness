@@ -96,12 +96,15 @@ def pages(target: str) -> list[str]:
 def drive(page: str, files: list[str]) -> dict:
     env = {**os.environ, "BH_OWNER": os.environ.get("BH_OWNER", "gh-upload")}
     try:
+        # Chrome's "Allow remote debugging?" prompt blocks everything, so find out fast.
+        subprocess.run(["browser-harness"], input="list_tabs()", env=env, capture_output=True, text=True, timeout=25)
         done = subprocess.run(["browser-harness"], input=DRIVER % json.dumps([page, files]), env=env,
                               capture_output=True, text=True, timeout=60 + 60 * len(files))
     except FileNotFoundError:
         return {"error": "browser-harness is not installed (run flow-setup)", "code": 3}
     except subprocess.TimeoutExpired:
-        return {"error": "timed out; if Chrome shows 'Allow remote debugging?', the user has to accept it", "code": 3}
+        return {"error": "timed out; Chrome is probably showing 'Allow remote debugging?': ask the user to click Allow "
+                         "(never accept it for them, also not with `browser-harness mac-approve`), then run this again", "code": 3}
     line = next((x for x in done.stdout.splitlines() if x.startswith("RESULT ")), None)
     return json.loads(line[7:]) if line else {
         "error": "could not drive Chrome; is remote debugging on (chrome://inspect/#remote-debugging)?\n"

@@ -13,6 +13,8 @@ demo.json, written next to the output evidence.mp4:
      "intro": "On main, a malformed ID crashes the call.", "say": "The server answers with a 500."},
     {"env": {"API": "http://localhost:4002"}, "command": "thing get bad-id", "wait": 3,
      "say": "With the fix, the same call says not found. Valid IDs answer as before."}]}
+A UI part has `"clip": "before.webm"`, a browser recording of the issue's steps, instead of `command`; its `say` starts
+`wait` seconds into the clip, when the result is visible. Check frames of the "before" clip: does it show the bug?
 `wait` is how many seconds the command needs before its output is complete. A top-level `"height"` (default 560)
 fits the screen to the output, so a short one is not lost in an empty window. Too small, and the command scrolls
 off once its output appears: look at a frame where both should be visible.
@@ -107,7 +109,8 @@ def main() -> None:
     demo = json.loads(source.read_text(encoding="utf-8"))
     parts, H = demo["parts"], demo.get("height", H)
     for p in parts:
-        check(p["command"])
+        if "clip" not in p:
+            check(p["command"])
     os.chdir(source.parent)
     work = Path("build")
     work.mkdir(exist_ok=True)
@@ -115,14 +118,16 @@ def main() -> None:
 
     clock, clips, lines = 0.0, [], []
     for n, p in enumerate(parts):
+        raw = p.get("clip") or f"build/raw{n}.mp4"
         env_file = f"build/env{n}"
-        Path(env_file).write_text("".join(f"export {k}={shlex.quote(v)}\n" for k, v in p.get("env", {}).items())
-                                  + "export PS1='$ '\n", encoding="utf-8")
-        Path(f"build/{n}.tape").write_text(tape(p["command"], p["wait"], f"build/raw{n}.mp4", env_file),
-                                           encoding="utf-8")
-        run("vhs", f"build/{n}.tape", env=viewer_env())
+        if "clip" not in p:
+            Path(env_file).write_text("".join(f"export {k}={shlex.quote(v)}\n" for k, v in p.get("env", {}).items())
+                                      + "export PS1='$ '\n", encoding="utf-8")
+            Path(f"build/{n}.tape").write_text(tape(p["command"], p["wait"], f"build/raw{n}.mp4", env_file),
+                                               encoding="utf-8")
+            run("vhs", f"build/{n}.tape", env=viewer_env())
         # `say` describes the output, so it starts only once the output is there.
-        spoken_until, shown = 0.3, 0.8 + len(p["command"]) * KEY + p["wait"]
+        spoken_until, shown = 0.3, p["wait"] + (0 if "clip" in p else 0.8 + len(p["command"]) * KEY)
         for key in ("intro", "say"):
             if not p.get(key):
                 continue
@@ -136,8 +141,8 @@ def main() -> None:
                 lines.append((t, t + length * len(c) / total, c))
                 t = lines[-1][1]
             spoken_until = start + length + 0.4
-        hold = max(0.0, spoken_until + 0.8 - duration(f"build/raw{n}.mp4"))
-        run("ffmpeg", "-y", "-i", f"build/raw{n}.mp4", "-vf",
+        hold = max(0.0, spoken_until + 0.8 - duration(raw))
+        run("ffmpeg", "-y", "-i", raw, "-vf",
             f"tpad=stop_mode=clone:stop_duration={hold:.2f},fps=25,scale={W}:{H}", "-an", "-c:v", "libx264",
             "-pix_fmt", "yuv420p", "-crf", "18", f"build/part{n}.mp4")
         clock += duration(f"build/part{n}.mp4")

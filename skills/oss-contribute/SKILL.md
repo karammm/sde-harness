@@ -142,6 +142,8 @@ BRIEF "Evidence" + ADDENDUM D. Three parts: **BEFORE** (bug on base), **AFTER** 
 **STILL WORKS** (≥2 edge cases + ≥2 unchanged neighbouring behaviours; on screen for a UI, narration only for a terminal).
 - UI: drive the genuine app with browser-harness (see `examples/drive_ui.py`, background tab only, never
   focus a window, close only tabs you opened).
+  Narrate the two clips with `scripts/terminal_video.py` (`clip` parts). Press like a real user (a touch tap, a click
+  held 50-100 ms): timing bugs can appear or vanish with an instant scripted click, so say in the PR which presses show it.
 - No UI: record with `uv run --no-project scripts/terminal_video.py demo.json` (format in its header). **The terminal
   shows only the issue's own command, run on the base and then on the fix.** Add another command only if the change
   itself alters its output and the viewer has to see it. Setup, context, edge cases and unchanged behaviour are never
