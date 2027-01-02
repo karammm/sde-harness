@@ -136,6 +136,9 @@ bug you would file. In the PR body say plainly how you found it.
   commit first and use it before review starts. The commit's parent must already be on GitHub; file modes (the
   executable bit) are not carried over. In DCO repos the `Signed-off-by` name and email must match the author
   GitHub puts on the commit (the profile name, not the login).
+- A fix that makes something match more often (a lookup, a parser, a filter) also needs tests where it must **not**
+  match: valid input that looks alike, the language's visibility rules, two candidates at once. If the tool keeps
+  state between runs, compare an incremental run with a fresh one. Review bots find these first otherwise.
 - Self-review `git diff upstream/<base>...HEAD` as the maintainer would: correctness, edge cases, scope
   creep, test quality. Then push to the fork.
 
