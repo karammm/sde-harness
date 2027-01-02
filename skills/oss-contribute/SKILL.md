@@ -199,6 +199,12 @@ outside PRs since the last run. Run it on a loop (`/loop 10m`). Fix real finding
 can be wrong: reproduce the finding before changing code, and if it doesn't hold, leave it and tell the
 user what you tested. Close your PR yourself if a maintainer declines it.
 
+- **Reply as soon as a requested change is pushed**, saying what changed and in which commit. Maintainers often work in
+  sessions: in floci, PRs answered during one were merged 30-90 minutes later, and a fix pushed without a reply waited.
+  A `waiting-author` label is usually removed by the maintainer, not by the push. Draft the reply with the fix, so the
+  user approves both at once.
+- When a PR seems slow, compare it with merged PRs **from outsiders**; a maintainer merging their own says nothing.
+
 ## Report
 
 Per the BRIEF: PR URL (or "prepared, not opened" / "no good candidate") and why; issue and how each
