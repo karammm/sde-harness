@@ -98,7 +98,8 @@ filters both, but re-read the body yourself.
 **Self-found bugs** (no issue): allowed only where CONTRIBUTING accepts PRs without an issue. Find them
 by using the product the way burrows99 did: run the project's own samples/fixtures through a feature
 (e.g. `migrate` over every sample), try edge inputs on public APIs, check doc examples against
-behaviour. **Never file a new issue yourself.** If the repo requires an issue first, stop and report the
+behaviour. Where a reference implementation exists (SQLite for an SQL engine), run ~100 common inputs through
+both and look at the differences. **Never file a new issue yourself.** If the repo requires an issue first, stop and report the
 bug you would file. In the PR body say plainly how you found it.
 
 ## Phase 3: reproduce, then fix
@@ -124,6 +125,8 @@ bug you would file. In the PR body say plainly how you found it.
   (`... > "<scratch>/suite.log" 2>&1`); a foreground run hits the tool timeout and loses the totals.
 - Suite too big for this machine (check the pace and free disk after a few minutes): stop it, run every test of the
   touched package and of the shared helpers it uses, leave the template's "full suite passes" box unticked and say why.
+- Run the repo's own checks one after another unless you know they share no files: two suites at once in one clone can
+  fail each other. If the repo has a tool that compares output with the base, use it to shrink the diff.
 - Before blaming a failing test on the base branch, run it on the base: once the fix is committed,
   `git stash` holds nothing, so swap the file in instead (`git show upstream/<base>:<path> > <path>`, run,
   `git checkout -- <path>`). Say in the body which failures also happen on the base.

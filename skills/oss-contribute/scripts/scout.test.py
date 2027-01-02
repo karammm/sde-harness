@@ -30,9 +30,10 @@ def issue(number, *linked):
 
 def fake_graphql(query, **_):
     return {
-        "repository": {"isArchived": False, "stargazerCount": 10, "primaryLanguage": None},
+        "repository": {"isArchived": False, "stargazerCount": 10, "primaryLanguage": None,
+                       "pullRequests": {"nodes": [{"title": "Fix the parser to close #5"}]}},
         "merged": {"nodes": [pr] * 3},
-        "issues": {"nodes": [issue(1), issue(2, "CLOSED"), issue(3, "OPEN"), issue(4, "CLOSED", "MERGED")]},
+        "issues": {"nodes": [issue(1), issue(2, "CLOSED"), issue(3, "OPEN"), issue(4, "CLOSED", "MERGED"), issue(5)]},
     }
 
 

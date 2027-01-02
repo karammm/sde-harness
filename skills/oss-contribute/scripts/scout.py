@@ -99,7 +99,7 @@ def days_ago(n: int) -> str:
 
 
 def discover(args) -> list[str]:
-    q = f"stars:>={args.min_stars} pushed:>={days_ago(14)} archived:false is:public"
+    q = f"stars:{args.min_stars}..{args.max_stars or '*'} pushed:>={days_ago(14)} archived:false is:public"
     q += f" good-first-issues:>=1" if args.gfi else ""
     if args.language:
         q += f" language:{args.language}"
@@ -129,6 +129,7 @@ query($owner:String!,$name:String!,$merged:String!,$issues:String!){
   repository(owner:$owner,name:$name){
     stargazerCount isArchived
     primaryLanguage{name}
+    pullRequests(states:OPEN,first:100,orderBy:{field:CREATED_AT,direction:DESC}){nodes{title}}
     %s
   }
   merged: search(query:$merged,type:ISSUE,first:50){
@@ -178,6 +179,8 @@ def scan(repo: str, args, me: str) -> list[dict]:
         return []
 
     policy = policy_lines(r)
+    # "... to close #12" in a title does not link the PR to the issue on GitHub
+    in_titles = {n for pr in r["pullRequests"]["nodes"] for n in re.findall(r"#(\d+)", pr["title"])}
     out = []
     for i in data["issues"]["nodes"]:
         if not i:
@@ -188,7 +191,7 @@ def scan(repo: str, args, me: str) -> list[dict]:
         if not any(GOOD_LABEL.search(l) for l in labels) and not args.unlabelled:
             continue
         linked = [t.get("source") or t.get("subject") or {} for t in i["timelineItems"]["nodes"] if t]
-        if any(p.get("state") in ("OPEN", "MERGED") for p in linked):
+        if str(i["number"]) in in_titles or any(p.get("state") in ("OPEN", "MERGED") for p in linked):
             continue
         if any(CLAIMED.search(b or "") for b in [i.get("body")] + [c["body"] for c in i["comments"]["nodes"]]):
             continue
@@ -222,6 +225,7 @@ def main() -> None:
     p.add_argument("--language", help="discovery: primary language, e.g. TypeScript, Python, Go, Rust")
     p.add_argument("--topic", help="discovery: GitHub topic, e.g. llm, react, kubernetes")
     p.add_argument("--min-stars", type=int, default=5000)
+    p.add_argument("--max-stars", type=int, help="mid-sized repos have fewer rival PRs")
     p.add_argument("--top", type=int, default=30, help="discovery: how many repos to scan")
     p.add_argument("--no-gfi", dest="gfi", action="store_false", help="discovery: don't require good-first-issues")
     p.add_argument("--min-outside", type=int, default=3, help="min outside PRs merged in the last 60 days")
