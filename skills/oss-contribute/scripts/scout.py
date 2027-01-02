@@ -58,7 +58,7 @@ POLICY = re.compile(
     r"\b(ai|llms?|agents?)\b.{0,80}\b(not (allowed|accepted|permitted)|forbidden|prohibited|banned|never|don['\u2019]t|do not|must not)\b|"
     r"\b(don['\u2019]t|do not|never|must not|no)\b.{0,80}\b(ai|llms?|agents?)\b|"
     r"\b(descriptions?|human note)\b.{0,80}\b(yourself|by hand|own words)\b|"
-    r"\bassign(ed)? (it )?to you\b|\bissue first\b|\bwithout being assigned\b|\bautomatically closed\b|"
+    r"\bassign(ed)? (it )?to you\b|\bissue first\b|\baccepted issue\b|\bstatus: accepted\b|\bwithout being assigned\b|\bautomatically closed\b|"
     # only listed people may open PRs; a DCO sign-off is the user's own legal statement
     r"\bvouch(ed)?\b|\bpermanent ban\b|\bdeveloper certificate of origin\b|\bsigned-off-by\b|"
     r"\bby (submitting|contributing|opening)\b|\bcontributor license agreement\b|\bcontribution terms\b", re.I)

@@ -15,6 +15,7 @@ for rule in (
     "Issue and PR descriptions: write the description yourself.",
     "By submitting a contribution to X you agree to condition 2 of the license:",
     "Please open an issue, and wait for a maintainer to assign it to you.",
+    "The issue is open and labelled `status: accepted`.",
 ):
     assert scout.policy_lines({"agents": {"text": f"# Rules\n\n- {rule}\n"}}), rule
 assert scout.policy_lines({"agents": {"text": "Run the tests.\nUse tabs."}, "claude": None}) == []
